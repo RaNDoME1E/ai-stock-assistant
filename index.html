@@ -40,10 +40,12 @@
                 
                 <div class="nav-section">
                     <h3>快捷指令</h3>
-                    <button class="quick-btn" onclick="sendQuick('分析大盘')">分析大盘</button>
-                    <button class="quick-btn" onclick="sendQuick('推荐5只短线股')">推荐短线</button>
-                    <button class="quick-btn" onclick="sendQuick('推荐5只中长线股')">推荐中长线</button>
-                    <button class="quick-btn" onclick="sendQuick('分析我的持仓')">分析持仓</button>
+                    <button class="quick-btn" onclick="sendQuick('分析阳光电源')">🔍 分析个股</button>
+                    <button class="quick-btn" onclick="sendQuick('分析大盘')">📈 大盘概览</button>
+                    <button class="quick-btn" onclick="sendQuick('推荐5只短线股')">⚡ 短线选股</button>
+                    <button class="quick-btn" onclick="sendQuick('推荐5只中长线股')">📊 中长线选股</button>
+                    <button class="quick-btn" onclick="sendQuick('分析我的持仓')">💼 持仓建议</button>
+                    <button class="quick-btn" onclick="sendQuick('设置帮助')">⚙️ AI配置</button>
                 </div>
             </div>
             
@@ -125,7 +127,7 @@
             </div>
             <div class="panel-body">
                 <div class="stock-input-group">
-                    <input type="text" id="stockCode" placeholder="输入股票代码，如: sh600519">
+                    <input type="text" id="stockCode" placeholder="输入股票代码或关键词，如: 阳光电源 / sh600519">
                     <button onclick="analyzeStock()">分析</button>
                 </div>
                 <div class="stock-result" id="stockResult"></div>
