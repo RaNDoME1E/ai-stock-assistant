@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智能助手 - 股票分析 & 问答</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- 国内代理：移除 Google Fonts，使用系统字体栈 -->
+</head>
+<body>
+    <div class="app">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">◈</span>
+                    <span class="logo-text">AI 智能助手</span>
+                </div>
+                <button class="new-chat-btn" onclick="startNewChat()">
+                    <span>+</span> 新对话
+                </button>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <h3>功能</h3>
+                    <button class="nav-item active" onclick="switchMode('chat')">
+                        <span class="nav-icon">💬</span>
+                        <span>智能对话</span>
+                    </button>
+                    <button class="nav-item" onclick="switchMode('stock')">
+                        <span class="nav-icon">📈</span>
+                        <span>股票分析</span>
+                    </button>
+                    <button class="nav-item" onclick="switchMode('screen')">
+                        <span class="nav-icon">🔍</span>
+                        <span>智能选股</span>
+                    </button>
+                </div>
+                
+                <div class="nav-section">
+                    <h3>快捷指令</h3>
+                    <button class="quick-btn" onclick="sendQuick('分析大盘')">分析大盘</button>
+                    <button class="quick-btn" onclick="sendQuick('推荐5只短线股')">推荐短线</button>
+                    <button class="quick-btn" onclick="sendQuick('推荐5只中长线股')">推荐中长线</button>
+                    <button class="quick-btn" onclick="sendQuick('分析我的持仓')">分析持仓</button>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="status">
+                    <span class="status-dot online"></span>
+                    <span>在线</span>
+                </div>
+                <p class="version">v2.5 · 量化迭代模型</p>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main">
+            <!-- 顶部栏 -->
+            <header class="top-bar">
+                <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h2 class="page-title">智能对话</h2>
+                <div class="top-actions">
+                    <button class="action-btn" onclick="clearChat()" title="清空对话">🗑️</button>
+                    <button class="action-btn" onclick="exportChat()" title="导出记录">📥</button>
+                </div>
+            </header>
+
+            <!-- 聊天区域 -->
+            <div class="chat-container">
+                <div class="messages" id="messages">
+                    <!-- 欢迎消息 -->
+                    <div class="message bot">
+                        <div class="avatar">🤖</div>
+                        <div class="content">
+                            <div class="bubble">
+                                <p>你好！我是你的 AI 智能助手，目前专注于<strong>股票分析与选股</strong>。</p>
+                                <p>我可以帮你：</p>
+                                <ul>
+                                    <li>📊 实时查询股票行情、技术指标、资金流向</li>
+                                    <li>🔍 智能选股（短线/中长线，覆盖10-100元价位）</li>
+                                    <li>📈 分析大盘走势与市场情绪</li>
+                                    <li>💡 给出持仓建议与调仓策略</li>
+                                </ul>
+                                <p>试试点击左侧快捷指令，或直接输入问题！</p>
+                            </div>
+                            <span class="time">刚刚</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 输入区域 -->
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="userInput" 
+                            placeholder="输入问题，例如：分析贵州茅台 / 推荐短线股 / 今天大盘怎么样..."
+                            rows="1"
+                            onkeydown="handleKeydown(event)"
+                        ></textarea>
+                        <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="input-hint">
+                        <span>Enter 发送 · Shift+Enter 换行</span>
+                        <span class="model-info">模型: kimi-coding/k2p5</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 股票分析面板（弹层） -->
+    <div class="panel-overlay" id="stockPanel">
+        <div class="panel">
+            <div class="panel-header">
+                <h3>📈 股票分析面板</h3>
+                <button class="close-btn" onclick="closePanel()">✕</button>
+            </div>
+            <div class="panel-body">
+                <div class="stock-input-group">
+                    <input type="text" id="stockCode" placeholder="输入股票代码，如: sh600519">
+                    <button onclick="analyzeStock()">分析</button>
+                </div>
+                <div class="stock-result" id="stockResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 选股面板 -->
+    <div class="panel-overlay" id="screenPanel">
+        <div class="panel">
+            <div class="panel-header">
+                <h3>🔍 智能选股</h3>
+                <button class="close-btn" onclick="closePanel()">✕</button>
+            </div>
+            <div class="panel-body">
+                <div class="screen-options">
+                    <label>
+                        <input type="radio" name="screenType" value="short" checked> 短线 (1-5天)
+                    </label>
+                    <label>
+                        <input type="radio" name="screenType" value="long"> 中长线 (1-3月)
+                    </label>
+                </div>
+                <button class="run-screen-btn" onclick="runScreen()">运行选股</button>
+                <div class="screen-result" id="screenResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
